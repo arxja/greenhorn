@@ -19,6 +19,10 @@
     "./package.json": "./package.json"
   },
   "types": "./dist/index.d.mts",
+  "bin": {
+    "greenhorn": "./dist/index.mjs",
+    "gn": "./dist/index.mjs"
+  },
   "files": [
     "dist"
   ],
@@ -36,7 +40,8 @@
   },
   "dependencies": {
     "citty": "catalog:prod",
-    "picocolors": "catalog:prod"
+    "picocolors": "catalog:prod",
+    "zod": "catalog:prod"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:cli",
