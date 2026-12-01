@@ -1,17 +1,17 @@
 {
-  "name": "pkg-placeholder",
+  "name": "greenhorn",
   "type": "module",
   "version": "0.0.0",
   "packageManager": "pnpm@12.23.0",
   "description": "_description_",
   "author": "Arash Jafari",
   "license": "MIT",
-  "homepage": "https://github.com/arxja/pkg-placeholder#readme",
+  "homepage": "https://github.com/arxja/greenhorn#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/arxja/pkg-placeholder.git"
+    "url": "git+https://github.com/arxja/greenhorn.git"
   },
-  "bugs": "https://github.com/arxja/pkg-placeholder/issues",
+  "bugs": "https://github.com/arxja/greenhorn/issues",
   "keywords": [],
   "sideEffects": false,
   "exports": {
@@ -19,6 +19,10 @@
     "./package.json": "./package.json"
   },
   "types": "./dist/index.d.mts",
+  "bin": {
+    "greenhorn": "./dist/index.mjs",
+    "gn": "./dist/index.mjs"
+  },
   "files": [
     "dist"
   ],
@@ -33,6 +37,11 @@
     "test:pkg": "pnpm run build && vitest run",
     "typecheck": "tsc",
     "ci": "pnpm run lint && pnpm run typecheck && pnpm run knip && pnpm run test:pkg"
+  },
+  "dependencies": {
+    "citty": "catalog:prod",
+    "picocolors": "catalog:prod",
+    "zod": "catalog:prod"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:cli",

@@ -12,3 +12,6 @@ lib-cov
 node_modules
 .eslintcache
 .agents/skills
+
+# temporary
+PLAN/**
