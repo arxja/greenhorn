@@ -4,6 +4,13 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { SandboxCopyError } from './errors'
 
 /**
+ * This is a deny-list style filter that excludes files and directories
+ * Trade-offs
+ * - Denylist is inherently incomplete: new secret file names can slip through.
+ * - The safer long-term direction is an allowlist (e.g. only copy docs and explicitly approved files), or a .greenhornignore/.gitignore-style policy.
+ */
+
+/**
  * Directory names that are never useful inside a sandbox and can be huge.
  */
 const EXCLUDED_DIRECTORY_NAMES = new Set(['node_modules', '.git'])
