@@ -97,21 +97,23 @@ describe('filterProject', () => {
 
   it('does not follow symbolic links', async () => {
     await withTempDir(async (dir) => {
-      await writeFile(join(dir, 'README.md'), '# project')
-      await writeFile(join(dir, 'outside.txt'), 'host secret')
+      await withTempDir(async (outsideDir) => {
+        await writeFile(join(dir, 'README.md'), '# project')
+        await writeFile(join(outsideDir, 'outside.txt'), 'host secret')
 
-      try {
-        await symlink(join(dir, 'outside.txt'), join(dir, 'link.txt'), 'file')
-      }
-      catch {
-        // Creating symlinks may require elevated permissions on Windows.
-        return
-      }
+        try {
+          await symlink(join(outsideDir, 'outside.txt'), join(dir, 'link.txt'), 'file')
+        }
+        catch {
+          // Creating symlinks may require elevated permissions on Windows.
+          return
+        }
 
-      const result = await filterProject(dir)
+        const result = await filterProject(dir)
 
-      expect(result.files.map(file => file.path)).toEqual(['README.md'])
-      expect(result.skipped).toContainEqual({ path: 'link.txt', reason: 'symlink' })
+        expect(result.files.map(file => file.path)).toEqual(['README.md'])
+        expect(result.skipped).toContainEqual({ path: 'link.txt', reason: 'symlink' })
+      })
     })
   })
 })
