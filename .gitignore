@@ -15,3 +15,4 @@ node_modules
 
 # temporary
 PLAN/**
+.env.local

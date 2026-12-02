@@ -35,10 +35,12 @@
     "start": "tsx src/index.ts",
     "test": "vitest run",
     "test:pkg": "pnpm run build && vitest run",
+    "test:sandbox": "vitest run test/integration/sandbox-vercel.test.ts",
     "typecheck": "tsc",
     "ci": "pnpm run lint && pnpm run typecheck && pnpm run knip && pnpm run test:pkg"
   },
   "dependencies": {
+    "@vercel/sandbox": "catalog:prod",
     "citty": "catalog:prod",
     "picocolors": "catalog:prod",
     "zod": "catalog:prod"
