@@ -50,6 +50,15 @@ export class SandboxCapabilityError extends SandboxError {
   }
 }
 
+export class SandboxAuthError extends SandboxError {
+  readonly provider: string
+
+  constructor(provider: string, reason: string, options: SandboxErrorOptions = {}) {
+    super('SANDBOX_AUTH_FAILED', `Failed to resolve ${provider} sandbox credentials: ${reason}`, options)
+    this.provider = provider
+  }
+}
+
 export class SandboxCreateError extends SandboxError {
   readonly provider: string
 
