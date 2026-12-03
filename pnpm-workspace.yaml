@@ -1,7 +1,18 @@
 ignoreWorkspaceRootCheck: true
 catalogMode: prefer
+
 minimumReleaseAgeExcludePrune: true
+minimumReleaseAgeExclude:
+  - '@vercel/sandbox@5.1.0'
+
 trustPolicy: no-downgrade
+# `@vercel/sandbox` pulls vendor-published packages whose trust signals trip
+# the no-downgrade heuristic; the lockfile still pins exact versions.
+trustPolicyExclude:
+  - '@vercel/cli-config'
+  - '@vercel/cli-exec'
+  - '@vercel/detect-agent'
+  - '@vercel/oidc'
 
 update:
   ignoreDeps:
@@ -35,6 +46,7 @@ catalogs:
     typescript: ^6.0.3
     vite: ^8.3.8
   prod:
+    '@vercel/sandbox': ^5.1.0
     citty: ^0.2.2
     picocolors: ^1.1.1
     zod: ^4.6.7
