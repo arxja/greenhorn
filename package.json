@@ -40,6 +40,7 @@
     "ci": "pnpm run lint && pnpm run typecheck && pnpm run knip && pnpm run test:pkg"
   },
   "dependencies": {
+    "@google/genai": "catalog:prod",
     "@vercel/sandbox": "catalog:prod",
     "citty": "catalog:prod",
     "picocolors": "catalog:prod",

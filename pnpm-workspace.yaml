@@ -4,6 +4,7 @@ catalogMode: prefer
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - '@vercel/sandbox@5.1.0'
+  - '@google/genai@3.7.0'
 
 trustPolicy: no-downgrade
 # `@vercel/sandbox` pulls vendor-published packages whose trust signals trip
@@ -28,6 +29,7 @@ packages:
 
 allowBuilds:
   esbuild: true
+  protobufjs: false
   simple-git-hooks: true
 
 catalogs:
@@ -46,6 +48,7 @@ catalogs:
     typescript: ^6.0.3
     vite: ^8.3.8
   prod:
+    '@google/genai': ^3.7.0
     '@vercel/sandbox': ^5.1.0
     citty: ^0.2.2
     picocolors: ^1.1.1
