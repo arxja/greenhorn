@@ -23,17 +23,17 @@ function hasLocalCredentials(): boolean {
  * Requires Vercel credentials. CI has none, so this suite is skipped there and
  * the opt-in script is `pnpm test:sandbox`.
  */
-// const hasCredentials = Boolean(
-//   process.env.VERCEL_TOKEN
-//   || process.env.VERCEL_OIDC_TOKEN
-//   || hasLocalCredentials(),
-// )
+const hasCredentials = Boolean(
+  process.env.VERCEL_TOKEN
+  || process.env.VERCEL_OIDC_TOKEN
+  || hasLocalCredentials(),
+)
 
-// const describeVercel = hasCredentials && !process.env.CI
-//   ? describe
-//   : describe.skip
+const describeVercel = hasCredentials && !process.env.CI
+  ? describe
+  : describe.skip
 
-describe.skip('vercel sandbox', () => {
+describeVercel('vercel sandbox', () => {
   it('runs commands, filters uploads, isolates secrets, and denies network', async () => {
     const previousSecret = process.env[HOST_SECRET_NAME]
     process.env[HOST_SECRET_NAME] = `host-secret-${Date.now()}`
