@@ -56,7 +56,7 @@ export function createCostTracker(maxCostUsd: number): CostTracker {
       return costUsd > maxCostUsd
     },
     add(next, pricing) {
-      const delta = estimateCostUsd(next, pricing)   // price ONLY the new tokens
+      const delta = estimateCostUsd(next, pricing) // price ONLY the new tokens
       usage = addUsage(usage, next)
       costUsd += delta
       return costUsd

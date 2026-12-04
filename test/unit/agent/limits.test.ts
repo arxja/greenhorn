@@ -38,7 +38,7 @@ describe('createLimitTracker', () => {
       now: () => now,
     })
 
-    tracker.startStep() 
+    tracker.startStep()
     now = 10
 
     expect(tracker.check()).toBe('timeout')

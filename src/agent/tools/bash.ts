@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { isCommandSuccess } from '../../sandbox/types'
 import { defineTool } from './types'
 
-// ! cwd without sanitization at tool level creates a traversal bug in sandbox 
+/** ! cwd without sanitization at tool level creates a traversal bug in sandbox */
 export const bashInputSchema = z.object({
   command: z.string().min(1).describe('Bash command to run inside the project sandbox.'),
   cwd: z.string().min(1).optional().describe('Working directory relative to the project root.'),
