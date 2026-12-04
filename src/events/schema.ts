@@ -30,6 +30,12 @@ export type EventType = (typeof EVENT_TYPES)[number]
 
 export const eventTypeSchema = z.enum(EVENT_TYPES)
 
+/**
+ * The narrow sink the agent and run layers write through. Persistence and
+ * sequence numbers belong to the caller, not the producer.
+ */
+export type TraceEventSink = (type: EventType, data?: Record<string, unknown>) => void
+
 const isoDateTimeSchema = z.iso.datetime({ offset: true })
 
 export const traceEventSchema = z.object({

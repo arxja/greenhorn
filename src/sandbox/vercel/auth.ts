@@ -1,8 +1,9 @@
 import { Buffer } from 'node:buffer'
-import { resolve } from 'node:path'
 import process from 'node:process'
-import { readTextFileIfExists } from '../../utils/fs'
+import { loadEnvLocal } from '../../utils/env'
 import { SandboxAuthError } from '../errors'
+
+export { parseEnvFile } from '../../utils/env'
 
 /**
  * Credentials passed to every `@vercel/sandbox` API call. The SDK can resolve
@@ -19,44 +20,6 @@ export interface ResolveVercelCredentialsOptions {
   cwd?: string
   /** Process environment override, useful for tests. */
   env?: Readonly<Record<string, string | undefined>>
-}
-
-const ENV_LOCAL_FILE = '.env.local'
-
-/**
- * Loads the small subset of dotenv syntax that `vercel env pull` writes.
- * Values never modify `process.env`; they are only used for this resolution.
- */
-export function parseEnvFile(contents: string): Record<string, string> {
-  const values: Record<string, string> = {}
-
-  for (const line of contents.split(/\r?\n/)) {
-    const trimmed = line.trim()
-    if (trimmed === '' || trimmed.startsWith('#'))
-      continue
-
-    const normalized = trimmed.replace(/^export\s+/i, '')
-    const separator = normalized.indexOf('=')
-    if (separator <= 0)
-      continue
-
-    const key = normalized.slice(0, separator).trim()
-    if (!/^[A-Z_]\w*$/i.test(key))
-      continue
-
-    let value = normalized.slice(separator + 1).trim()
-
-    if (
-      (value.startsWith('"') && value.endsWith('"'))
-      || (value.startsWith('\'') && value.endsWith('\''))
-    ) {
-      value = value.slice(1, -1)
-    }
-
-    values[key] = value
-  }
-
-  return values
 }
 
 function nonEmpty(value: string | undefined): string | undefined {
@@ -91,13 +54,6 @@ function credentialsFromOidcToken(token: string): VercelCredentials {
     teamId: (parsed as { owner_id: string }).owner_id,
     projectId: (parsed as { project_id: string }).project_id,
   }
-}
-
-async function loadEnvLocal(cwd: string): Promise<Record<string, string>> {
-  const contents = await readTextFileIfExists(resolve(cwd, ENV_LOCAL_FILE))
-  return contents === undefined
-    ? {}
-    : parseEnvFile(contents)
 }
 
 /**
