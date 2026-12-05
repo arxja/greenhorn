@@ -13,6 +13,8 @@ export interface ModelResponse {
   message: AssistantMessage
   usage: TokenUsage
   model: string
+  /** Concrete model version reported by the vendor, when available. */
+  modelVersion?: string
   finishReason?: string
 }
 
@@ -23,6 +25,8 @@ export interface ModelResponse {
 export interface ModelProvider {
   readonly name: string
   readonly model: string
+  /** Static model version, when the provider knows it before a request. */
+  readonly version?: string
   readonly pricing: ModelPricing
   complete: (request: ModelRequest) => Promise<ModelResponse>
 }
