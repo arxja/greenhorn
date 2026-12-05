@@ -267,11 +267,15 @@ export async function createGeminiProvider(
         contents: toGeminiContents(request.messages),
         config: {
           systemInstruction: request.system,
-          tools: [
-            {
-              functionDeclarations: request.tools.map(toFunctionDeclaration),
-            },
-          ],
+          ...(request.tools.length > 0
+            ? {
+                tools: [
+                  {
+                    functionDeclarations: request.tools.map(toFunctionDeclaration),
+                  },
+                ],
+              }
+            : {}),
           automaticFunctionCalling: { disable: true },
           abortSignal: request.signal,
         },
