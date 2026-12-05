@@ -6,6 +6,7 @@ import type { AgentMessage, ToolCall } from './message'
 import type { ModelProvider, ModelResponse } from './providers/types'
 import type { ToolRegistry } from './tools/registry'
 import type { ToolContext, ToolDefinition, ToolResult } from './tools/types'
+import { errorMessage } from '../core/errors'
 import { createCostTracker } from './cost'
 import { AgentTimeoutError, createLimitTracker, withAbort } from './limits'
 import { createToolCallId } from './message'
@@ -58,12 +59,6 @@ function normalizeToolCalls(step: number, calls: readonly ToolCall[]): ToolCall[
     ...call,
     id: call.id || createToolCallId(step, index),
   }))
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error
-    ? error.message
-    : String(error)
 }
 
 function resultFrom(
@@ -167,6 +162,7 @@ function recordModelRequest(
     step,
     provider: options.provider.name,
     model: options.provider.model,
+    modelVersion: options.provider.version,
     promptVersion: AGENT_PROMPT_VERSION,
     messageCount: messages.length,
     tools: definitions.map(tool => tool.name),
@@ -183,6 +179,7 @@ function recordModelResponse(
   options.record?.('model.response', {
     step,
     model: response.model,
+    modelVersion: response.modelVersion,
     text: response.message.content,
     toolCalls: toolCalls.map(call => ({
       id: call.id,

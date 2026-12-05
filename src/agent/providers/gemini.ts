@@ -238,6 +238,7 @@ function toModelResponse(response: GenerateContentResponse, model: string): Mode
         + (usageMetadata?.thoughtsTokenCount ?? 0),
     },
     model: response.modelVersion ?? model,
+    modelVersion: response.modelVersion,
     finishReason: response.candidates?.[0]?.finishReason,
   }
 }

@@ -63,8 +63,8 @@ export type Trace = z.infer<typeof traceSchema>
 export class TraceValidationError extends GreenhornError {
   readonly issues: readonly ValidationIssue[]
 
-  constructor(target: 'event' | 'trace', issues: readonly ValidationIssue[]) {
-    super('TRACE_INVALID', `Invalid trace ${target}:\n${formatValidationIssues(issues)}`)
+  constructor(target: 'event' | 'trace', issues: readonly ValidationIssue[], options?: ErrorOptions) {
+    super('TRACE_INVALID', `Invalid trace ${target}:\n${formatValidationIssues(issues)}`, options)
     this.issues = issues
   }
 }

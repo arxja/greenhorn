@@ -11,11 +11,14 @@ export interface RunContextOptions {
   runId?: string
   limits: RunLimits
   now?: () => Date
+  /** Receives every event as it is recorded, for example a JSONL writer. */
+  onEvent?: (event: TraceEvent) => void
 }
 
 /**
- * Per-run state shared by the agent loop and later verification/reporting
- * phases. Events stay in memory until the Phase 4 JSONL writer persists them.
+ * Per-run state shared by the agent loop and the verification/reporting
+ * phases. Events stay in memory and are optionally mirrored to a sink such as
+ * JSONL writer.
  */
 export interface RunContext {
   readonly runId: string
@@ -31,14 +34,17 @@ export function createRunContext(options: RunContextOptions): RunContext {
   let seq = 0
 
   const record: TraceEventSink = (type, data = {}) => {
-    events.push({
+    const event: TraceEvent = {
       version: TRACE_SCHEMA_VERSION,
       runId,
       seq,
       timestamp: now().toISOString(),
       type,
       data,
-    })
+    }
+
+    events.push(event)
+    options.onEvent?.(event)
     seq += 1
   }
 
