@@ -12,6 +12,8 @@ export interface GreenhornConfig {
   maxSteps: number
   timeoutMs: number
   maxCostUsd: number
+  profile?: string
+  persona?: string
 }
 
 /**
@@ -35,6 +37,8 @@ export const configFileSchema = z.object({
   maxSteps: z.number().int('maxSteps must be an integer').min(1, 'maxSteps must be at least 1').optional(),
   timeoutMs: z.number().int('timeoutMs must be an integer').min(1, 'timeoutMs must be at least 1').optional(),
   maxCostUsd: z.number().finite('maxCostUsd must be a finite number').min(0, 'maxCostUsd must not be negative').optional(),
+  profile: z.string().trim().min(1, 'profile must not be empty').optional(),
+  persona: z.string().trim().min(1, 'persona must not be empty').optional(),
 })
 
 export type ConfigFile = z.infer<typeof configFileSchema>
