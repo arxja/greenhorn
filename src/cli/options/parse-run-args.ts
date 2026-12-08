@@ -2,7 +2,9 @@ import type { ArgsDef } from 'citty'
 import type { RunSpec } from '../../core/run-spec'
 import { parseArgs } from 'citty'
 import { loadConfig } from '../../core/config'
+import { RunSpecError } from '../../core/errors'
 import { parseRunSpec } from '../../core/run-spec'
+import { resolveProfileSelection } from '../../profiles/builtin'
 
 /**
  * `greenhorn run` options. Numeric limits are parsed as strings here so they
@@ -41,6 +43,16 @@ export const runArgsDef = {
     description: 'Maximum model spend in US dollars',
     valueHint: 'usd',
   },
+  profile: {
+    type: 'string',
+    description: 'Built-in environment profile id',
+    valueHint: 'id',
+  },
+  persona: {
+    type: 'string',
+    description: 'Built-in persona id (selects a default profile)',
+    valueHint: 'id',
+  },
 } satisfies ArgsDef
 
 export interface ParseRunArgsOptions {
@@ -55,6 +67,27 @@ export interface ParseRunArgsOptions {
 export async function parseRunArgs(rawArgs: string[], options: ParseRunArgsOptions = {}): Promise<RunSpec> {
   const args = parseArgs(rawArgs, runArgsDef)
   const config = await loadConfig(options.cwd)
+  const profileId = args.profile ?? config.profile
+  const personaId = args.persona ?? config.persona
+  const selection = resolveProfileSelection(profileId, personaId)
+
+  if (profileId && !selection.profile) {
+    throw new RunSpecError([
+      {
+        path: 'profile',
+        message: `unknown environment profile "${profileId}"`,
+      },
+    ])
+  }
+
+  if (personaId && !selection.persona) {
+    throw new RunSpecError([
+      {
+        path: 'persona',
+        message: `unknown persona "${personaId}"`,
+      },
+    ])
+  }
 
   return parseRunSpec({
     goal: args.goal,
@@ -63,6 +96,8 @@ export async function parseRunArgs(rawArgs: string[], options: ParseRunArgsOptio
     maxSteps: parseNumber(args.maxSteps, config.maxSteps),
     timeoutMs: parseNumber(args.timeoutMs, config.timeoutMs),
     maxCostUsd: parseNumber(args.maxCostUsd, config.maxCostUsd),
+    profile: profileId,
+    persona: personaId,
   })
 }
 
