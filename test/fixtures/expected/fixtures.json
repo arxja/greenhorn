@@ -1,0 +1,46 @@
+[
+  {
+    "id": "missing-prereq",
+    "root": "test/fixtures/repos/missing-prereq",
+    "docsPath": "README.md",
+    "goal": "install dependencies and run the tests",
+    "verifyCommand": "pnpm test",
+    "expectedCategory": "missing_prerequisite",
+    "expectedSignals": ["non-zero-exit", "repeated-commands", "repeated-errors"],
+    "mustContain": ["pnpm install"],
+    "mustNotContain": ["install pnpm", "corepack enable"]
+  },
+  {
+    "id": "incorrect-command",
+    "root": "test/fixtures/repos/incorrect-command",
+    "docsPath": "README.md",
+    "goal": "install dependencies and run the tests",
+    "verifyCommand": "npm test",
+    "expectedCategory": "incorrect_command",
+    "expectedSignals": ["non-zero-exit"],
+    "mustContain": ["npm run instal"],
+    "mustNotContain": []
+  },
+  {
+    "id": "outdated-version",
+    "root": "test/fixtures/repos/outdated-version",
+    "docsPath": "README.md",
+    "goal": "install dependencies and run the tests",
+    "verifyCommand": "npm test",
+    "expectedCategory": "environment_mismatch",
+    "expectedSignals": ["repeated-errors"],
+    "mustContain": ["Node.js 14.x"],
+    "mustNotContain": []
+  },
+  {
+    "id": "ambiguous-instructions",
+    "root": "test/fixtures/repos/ambiguous-instructions",
+    "docsPath": "README.md",
+    "goal": "set up the project and run the tests",
+    "verifyCommand": "npm test",
+    "expectedCategory": "ambiguous_instruction",
+    "expectedSignals": ["repeated-commands"],
+    "mustContain": ["Set things up and make sure it works."],
+    "mustNotContain": ["pnpm install", "npm install", "npm test"]
+  }
+]

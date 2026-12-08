@@ -1,0 +1,11 @@
+{
+  "name": "greenhorn-fixture-outdated-version",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node test.js"
+  }
+}

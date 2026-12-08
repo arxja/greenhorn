@@ -1,0 +1,8 @@
+{
+  "name": "greenhorn-fixture-ambiguous-instructions",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node test.js"
+  }
+}
