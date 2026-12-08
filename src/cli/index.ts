@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { defineCommand, runMain } from 'citty'
+import { replayCommand } from './commands/replay'
 import { reportCommand } from './commands/report'
 import { runCommand } from './commands/run'
 
@@ -11,6 +12,7 @@ export const mainCommand = defineCommand({
   subCommands: {
     run: runCommand,
     report: reportCommand,
+    replay: replayCommand,
   },
 })
 

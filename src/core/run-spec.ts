@@ -12,6 +12,10 @@ export interface RunSpec {
   maxSteps: number
   timeoutMs: number
   maxCostUsd: number
+  /** Built-in environment profile id, selected at the CLI or config layer. */
+  profile?: string
+  /** Built-in persona id; its default profile is used when `profile` is absent. */
+  persona?: string
 }
 
 export const runSpecSchema = z.object({
@@ -21,6 +25,8 @@ export const runSpecSchema = z.object({
   maxSteps: z.number().int('maxSteps must be an integer').min(1, 'maxSteps must be at least 1'),
   timeoutMs: z.number().int('timeoutMs must be an integer').min(1, 'timeoutMs must be at least 1'),
   maxCostUsd: z.number().finite('maxCostUsd must be a finite number').min(0, 'maxCostUsd must not be negative'),
+  profile: z.string().trim().min(1, 'profile must not be empty').optional(),
+  persona: z.string().trim().min(1, 'persona must not be empty').optional(),
 })
 
 /**

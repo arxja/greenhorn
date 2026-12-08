@@ -61,6 +61,36 @@ export type ReportFormat = 'markdown' | 'html'
 
 export const REPORT_FORMATS = ['markdown', 'html'] as const
 
+/**
+ * Parses a CLI format list such as `md,html` or `both`.
+ */
+export function parseReportFormats(raw: string): ReportFormat[] {
+  if (raw.trim() === '' || raw === 'both')
+    return [...REPORT_FORMATS]
+
+  const formats: ReportFormat[] = []
+  for (const value of raw.split(',').map(part => part.trim()).filter(Boolean)) {
+    if (value === 'markdown' || value === 'md') {
+      if (!formats.includes('markdown'))
+        formats.push('markdown')
+      continue
+    }
+
+    if (value === 'html') {
+      if (!formats.includes('html'))
+        formats.push('html')
+      continue
+    }
+
+    throw new ReportError(`Unknown report format "${value}". Use markdown, html, or both.`)
+  }
+
+  if (formats.length === 0)
+    throw new ReportError('At least one report format must be requested.')
+
+  return formats
+}
+
 export interface WriteReportOptions {
   outDir: string
   /** Defaults to both formats. */
@@ -89,6 +119,16 @@ function stringField(data: Record<string, unknown>, key: string): string | undef
   const value = data[key]
   return typeof value === 'string' && value.trim() !== ''
     ? value
+    : undefined
+}
+
+function stringArrayField(data: Record<string, unknown>, key: string): string[] | undefined {
+  const value = data[key]
+  if (!Array.isArray(value))
+    return undefined
+  const strings = value.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+  return strings.length > 0
+    ? strings
     : undefined
 }
 
@@ -142,6 +182,28 @@ function environmentDetails(
   const sandboxId = stringField(sandbox, 'id')
   if (sandboxId)
     details['Sandbox id'] = sandboxId
+
+  const profile = isRecord(started.profile)
+    ? started.profile
+    : {}
+  const profileLabel = stringField(profile, 'name') ?? stringField(profile, 'id')
+  if (profileLabel)
+    details.Profile = profileLabel
+
+  const profileId = stringField(profile, 'id')
+  if (profileId)
+    details['Profile id'] = profileId
+
+  const profileCapabilities = stringArrayField(profile, 'capabilities')
+  if (profileCapabilities)
+    details.Capabilities = profileCapabilities.join(', ')
+
+  const persona = isRecord(started.persona)
+    ? started.persona
+    : {}
+  const personaLabel = stringField(persona, 'name') ?? stringField(persona, 'id')
+  if (personaLabel)
+    details.Persona = personaLabel
 
   for (const [label, value] of Object.entries(extra)) {
     if (value !== undefined && value.trim() !== '')

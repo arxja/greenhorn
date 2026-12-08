@@ -8,7 +8,7 @@ import { defineCommand, parseArgs } from 'citty'
 import { errorMessage, GreenhornError } from '../../core/errors'
 import { readTrace } from '../../events/reader'
 import { parseFrictionFindings, parseFrictionReport } from '../../friction/schema'
-import { buildReport, REPORT_FORMATS, ReportError, writeReport } from '../../report'
+import { buildReport, parseReportFormats, ReportError, writeReport } from '../../report'
 import { logger } from '../../utils/logger'
 
 export const reportArgsDef = {
@@ -44,34 +44,6 @@ export interface ReportCommandOptions {
   formats: ReportFormat[]
 }
 
-function parseFormats(raw: string): ReportFormat[] {
-  if (raw.trim() === '' || raw === 'both')
-    return [...REPORT_FORMATS]
-
-  const formats: ReportFormat[] = []
-
-  for (const value of raw.split(',').map(part => part.trim()).filter(Boolean)) {
-    if (value === 'markdown' || value === 'md') {
-      if (!formats.includes('markdown'))
-        formats.push('markdown')
-      continue
-    }
-
-    if (value === 'html') {
-      if (!formats.includes('html'))
-        formats.push('html')
-      continue
-    }
-
-    throw new ReportError(`Unknown report format "${value}". Use markdown, html, or both.`)
-  }
-
-  if (formats.length === 0)
-    throw new ReportError('At least one report format must be requested.')
-
-  return formats
-}
-
 /**
  * `greenhorn report <trace>` regenerates human-readable reports without
  * re-running the agent. Findings can come from a prior friction analysis;
@@ -91,7 +63,7 @@ export function parseReportArgs(rawArgs: string[], cwd = process.cwd()): ReportC
         }
       : {}),
     outDir: resolve(cwd, args.out),
-    formats: parseFormats(args.format),
+    formats: parseReportFormats(args.format),
   }
 }
 

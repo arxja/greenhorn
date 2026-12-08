@@ -4,6 +4,7 @@ import type { RunOutcome } from '../core/outcome'
 import type { RunSpec } from '../core/run-spec'
 import type { Trace, TraceEvent } from '../events/schema'
 import type { TraceWriter } from '../events/writer'
+import type { EnvironmentProfile, Persona } from '../profiles/types'
 import type { Sandbox } from '../sandbox/types'
 import type { OutcomeClassification } from '../verification/classifier'
 import type { VerificationResult } from '../verification/verifier'
@@ -17,6 +18,8 @@ import { ToolRegistry } from '../agent/tools/registry'
 import { errorMessage } from '../core/errors'
 import { traceFromEvents } from '../events/reader'
 import { createTraceWriter } from '../events/writer'
+import { resolveProfileSelection } from '../profiles/builtin'
+import { applyEnvironmentProfile } from '../profiles/sandbox'
 import { classifyOutcome } from '../verification/classifier'
 import { runVerification } from '../verification/verifier'
 import { createRunContext } from './run-context'
@@ -36,6 +39,10 @@ export interface VerifiedRunOptions {
   docs?: string
   /** When set, events are streamed to this JSONL file. */
   tracePath?: string
+  /** Overrides the profile selected by `spec.profile` or `spec.persona`. */
+  profile?: EnvironmentProfile
+  /** Overrides the persona selected by `spec.persona`. */
+  persona?: Persona
   now?: () => Date
   clock?: () => number
 }
@@ -85,6 +92,13 @@ export async function runVerified(options: VerifiedRunOptions): Promise<Verified
     onEvent: writer?.write,
   })
 
+  const selection = resolveProfileSelection(options.spec.profile, options.spec.persona)
+  const profile = options.profile ?? selection.profile
+  const persona = options.persona ?? selection.persona
+  const sandbox = profile
+    ? applyEnvironmentProfile(options.sandbox, profile)
+    : options.sandbox
+
   context.record('run.started', {
     spec: options.spec,
     provider: options.provider.name,
@@ -92,18 +106,38 @@ export async function runVerified(options: VerifiedRunOptions): Promise<Verified
     modelVersion: options.provider.version,
     promptVersion: AGENT_PROMPT_VERSION,
     sandbox: {
-      id: options.sandbox.id,
-      provider: options.sandbox.provider,
+      id: sandbox.id,
+      provider: sandbox.provider,
     },
+    ...(profile
+      ? {
+          profile: {
+            id: profile.id,
+            name: profile.name,
+            capabilities: profile.capabilities,
+            availableCommands: profile.availableCommands,
+            missingCommands: profile.missingCommands,
+          },
+        }
+      : {}),
+    ...(persona
+      ? {
+          persona: {
+            id: persona.id,
+            name: persona.name,
+            capabilities: persona.capabilities,
+          },
+        }
+      : {}),
   })
 
   try {
-    const docs = options.docs ?? await options.sandbox.readFile(options.spec.docsPath)
+    const docs = options.docs ?? await sandbox.readFile(options.spec.docsPath)
 
     const agent = await runAgentLoop({
       provider: options.provider,
       tools: options.tools ?? defaultTools(),
-      toolContext: { sandbox: options.sandbox },
+      toolContext: { sandbox },
       systemPrompt: options.systemPrompt ?? AGENT_SYSTEM_PROMPT,
       goal: options.spec.goal,
       docsPath: options.spec.docsPath,
@@ -117,7 +151,10 @@ export async function runVerified(options: VerifiedRunOptions): Promise<Verified
     })
 
     context.record('verification.started', { command: options.spec.verifyCommand })
-    const verification = await runVerification(options.sandbox, options.spec.verifyCommand)
+    const verification = await runVerification(
+      sandbox,
+      options.spec.verifyCommand,
+    )
     context.record('verification.finished', {
       command: verification.command,
       status: verification.status,
