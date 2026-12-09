@@ -43,6 +43,8 @@ export interface VerifiedRunOptions {
   profile?: EnvironmentProfile
   /** Overrides the persona selected by `spec.persona`. */
   persona?: Persona
+  /** Reuses a caller-generated id so the trace and sandbox tags correlate. */
+  runId?: string
   now?: () => Date
   clock?: () => number
 }
@@ -83,6 +85,9 @@ export async function runVerified(options: VerifiedRunOptions): Promise<Verified
     : undefined
 
   const context = createRunContext({
+    ...(options.runId
+      ? { runId: options.runId }
+      : {}),
     limits: {
       maxSteps: options.spec.maxSteps,
       timeoutMs: options.spec.timeoutMs,
