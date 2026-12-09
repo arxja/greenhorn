@@ -74,11 +74,13 @@ describe('greenhorn run', () => {
       'pnpm test',
       '--max-steps',
       '5',
+      '--dry-run',
     ])
 
     expect(result.exitCode).toBeUndefined()
     expect(result.stderr).toEqual([])
-    expect(JSON.parse(result.stdout.join(''))).toEqual({
+    const parsed = JSON.parse(result.stdout.join(''))
+    expect(parsed.spec).toEqual({
       goal: 'set up the project',
       docsPath: 'docs/README.md',
       verifyCommand: 'pnpm test',
@@ -86,10 +88,16 @@ describe('greenhorn run', () => {
       timeoutMs: 10 * 60 * 1000,
       maxCostUsd: 2,
     })
+    expect(parsed.runner).toMatchObject({
+      sandbox: 'docker',
+      network: { mode: 'none' },
+      analyze: true,
+      dryRun: true,
+    })
   })
 
   it('uses values from greenhorn.config.json', async () => {
-    const result = await runInTempDir(['run', '--goal', 'set up'], async (dir) => {
+    const result = await runInTempDir(['run', '--goal', 'set up', '--dry-run'], async (dir) => {
       await writeFile(join(dir, CONFIG_FILE_NAME), JSON.stringify({
         verifyCommand: 'pnpm verify',
         maxSteps: 4,
@@ -97,9 +105,39 @@ describe('greenhorn run', () => {
     })
 
     expect(result.exitCode).toBeUndefined()
-    expect(JSON.parse(result.stdout.join(''))).toMatchObject({
+    expect(JSON.parse(result.stdout.join('')).spec).toMatchObject({
       verifyCommand: 'pnpm verify',
       maxSteps: 4,
+    })
+  })
+
+  it('resolves sandbox, network, and source options', async () => {
+    const result = await runInTempDir([
+      'run',
+      '--goal',
+      'set up',
+      '--verify',
+      'npm test',
+      '--sandbox',
+      'vercel',
+      '--network',
+      'registry.npmjs.org,github.com',
+      '--source',
+      'project',
+      '--out',
+      'out',
+      '--dry-run',
+    ])
+
+    expect(result.exitCode).toBeUndefined()
+    expect(JSON.parse(result.stdout.join('')).runner).toMatchObject({
+      sandbox: 'vercel',
+      network: {
+        mode: 'allowlist',
+        domains: ['registry.npmjs.org', 'github.com'],
+      },
+      analyze: true,
+      dryRun: true,
     })
   })
 
