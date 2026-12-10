@@ -1,4 +1,4 @@
-import type { ArgsDef } from 'citty'
+import type { ArgsDef, ParsedArgs } from 'citty'
 import type { RunSpec } from '../../core/run-spec'
 import type { NetworkPolicy, SandboxProviderName } from '../../sandbox/types'
 import { join, resolve } from 'node:path'
@@ -132,7 +132,7 @@ export async function parseRunCommandOptions(
   options: ParseRunArgsOptions = {},
 ): Promise<RunCommandOptions> {
   const cwd = options.cwd ?? process.cwd()
-  const args = parseArgs(rawArgs, runArgsDef)
+  const args: ParsedArgs<typeof runArgsDef> = parseArgs(rawArgs, runArgsDef)
   const config = await loadConfig(cwd)
   const profileId = args.profile ?? config.profile
   const personaId = args.persona ?? config.persona
