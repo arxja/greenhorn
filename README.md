@@ -1,4 +1,4 @@
-bv# Greenhorn
+# Greenhorn
 
 Greenhorn puts an AI agent in an isolated sandbox with project documentation and a goal, then records every step and independently verifies whether the goal was reached. It turns that trace into friction findings and Markdown/HTML reports, showing where documentation misled or blocked the agent.
 
