@@ -19,14 +19,25 @@ function hasLocalCredentials(): boolean {
   return Boolean(env.VERCEL_TOKEN || env.VERCEL_OIDC_TOKEN)
 }
 
+const rawToken = process.env.VERCEL_TOKEN || process.env.VERCEL_OIDC_TOKEN
+const hasValidToken = Boolean(
+  rawToken
+  && ![
+    'test',
+    'dummy',
+    'placeholder',
+    'fake',
+    'your_token_here',
+  ].includes(rawToken.toLowerCase()),
+)
+
 /**
  * Requires Vercel credentials. CI has none, so this suite is skipped there and
  * the opt-in script is `pnpm test:sandbox`.
  */
 const hasCredentials = Boolean(
-  process.env.VERCEL_TOKEN
-  || process.env.VERCEL_OIDC_TOKEN
-  || hasLocalCredentials(),
+  process.env.RUN_VERCEL_TESTS === '1'
+  && (hasValidToken || hasLocalCredentials()),
 )
 
 const describeVercel = hasCredentials && !process.env.CI

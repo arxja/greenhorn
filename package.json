@@ -35,7 +35,7 @@
     "start": "tsx src/index.ts",
     "test": "vitest run",
     "test:pkg": "pnpm run build && vitest run",
-    "test:sandbox": "vitest run test/integration/sandbox-vercel.test.ts",
+    "test:sandbox": "RUN_VERCEL_TESTS=1 vitest run test/integration/sandbox-vercel.test.ts",
     "typecheck": "tsc",
     "ci": "pnpm run lint && pnpm run typecheck && pnpm run knip && pnpm run test:pkg"
   },
