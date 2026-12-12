@@ -111,6 +111,68 @@ pnpm start -- replay path/to/trace.jsonl --json
 
 Use `--skip-analysis` during a run to skip LLM-based friction analysis and use deterministic rule signals instead.
 
+## CI Mode and GitHub Actions
+
+Run Greenhorn in CI mode to enforce success-rate thresholds and return non-zero exit codes when documentation or setup instructions fail:
+
+```sh
+pnpm start -- ci \
+  --goal "Get the example running" \
+  --docs README.md \
+  --verify "pnpm test" \
+  --threshold 1.0
+```
+
+You can also evaluate an existing recorded trace in CI:
+
+```sh
+pnpm start -- ci --trace reports/trace.jsonl --threshold 1.0
+```
+
+### GitHub Actions Integration
+
+Create `.github/workflows/greenhorn.yml` in your repository:
+
+```yaml
+name: Greenhorn CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  greenhorn:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install
+      - run: pnpm start -- ci --goal "Set up and test project" --docs README.md --verify "pnpm test" --threshold 1.0
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ secrets.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+```
+
+## Cost Guidance
+
+- **Model Selection:** Greenhorn uses Gemini models by default. Using Flash variants provides rapid turnaround times and low token costs (typically < $0.05 per run).
+- **Cost Caps:** Use `--max-cost-usd <amount>` (e.g., `--max-cost-usd 1.00`) to prevent unexpected token expenditures during multi-step agent loops.
+- **Step Limits:** Setting `--max-steps <number>` limits the maximum agent tool calls and prevents infinite exploration loops.
+
+## Security Guidance
+
+- **Sandbox Isolation:** Greenhorn executes untrusted project setup steps and agent commands inside isolated cloud sandboxes (Vercel Sandbox) or local Docker containers with resource limits and non-root users.
+- **Network Policies:** Control outbound network access with `--network none`, `--network all`, or domain allowlists (e.g. `--network registry.npmjs.org,github.com`) to prevent unauthorized data exfiltration or external access.
+- **Secret Management:** Never commit API keys or production credentials to repositories. Pass keys via environment variables (`GEMINI_API_KEY`, `VERCEL_TOKEN`, etc.) or `.env.local`.
+
 ## Output Artifacts
 
 - `trace.jsonl`: timestamped agent and verification events.
